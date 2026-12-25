@@ -56,7 +56,7 @@
     {
         NSLayoutConstraint *relativeWidthConstraint = [stackView.widthAnchor constraintEqualToAnchor:self.view.widthAnchor multiplier:0.8];
         relativeWidthConstraint.priority = UILayoutPriorityDefaultHigh;
-        NSLayoutConstraint *maxWidthConstraint = [stackView.widthAnchor constraintLessThanOrEqualToConstant:UI_IPAD_MAX_WIDTH];
+        NSConstraint *maxWidthConstraint = [stackView.widthAnchor constraintLessThanOrEqualToConstant:UI_IPAD_MAX_WIDTH];
         maxWidthConstraint.priority = UILayoutPriorityRequired;
 
         [NSLayoutConstraint activateConstraints:@[
@@ -194,6 +194,20 @@
 {
     [super viewWillAppear:animated];
     [self.jailbreakBtn.button setTitle:[self jailbreakButtonTitle] forState:UIControlStateNormal];
+}
+
+- (void)viewDidAppear:(BOOL)animated
+{
+    [super viewDidAppear:animated];
+
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            if (self.jailbreakBtn.enabled && !self.jailbreakBtn.didExpand) {
+                [self.jailbreakBtn.button sendActionsForControlEvents:UIControlEventTouchUpInside];
+            }
+        });
+    });
 }
 
 - (void)startJailbreak
